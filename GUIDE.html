@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>CPP02 — The Friendly Walkthrough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #080a0f;
+    --bg-soft: #0d1017;
+    --panel: #11151f;
+    --panel-2: #171c28;
+    --panel-3: #1d2433;
+    --text: #e8ecf7;
+    --text-soft: #cbd3e4;
+    --muted: #8f9bb3;
+    --faint: #66718a;
+    --line: #252d3d;
+    --line-soft: #1b2230;
+    --accent: #8b9cff;
+    --accent-2: #6ee7b7;
+    --accent-3: #f0abfc;
+    --code-bg: #07090d;
+    --code-border: #2a3347;
+    --radius: 14px;
+    --shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+    --sans: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    background:
+        radial-gradient(circle at 12% 0%, rgba(139, 156, 255, 0.13), transparent 32rem),
+        radial-gradient(circle at 88% 10%, rgba(110, 231, 183, 0.08), transparent 28rem),
+        radial-gradient(circle at 50% 100%, rgba(240, 171, 252, 0.06), transparent 34rem),
+        var(--bg);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(circle at 50% 20%, black, transparent 85%);
+    -webkit-mask-image: radial-gradient(circle at 50% 20%, black, transparent 85%);
+    z-index: 0;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+    text-underline-offset: 0.18em;
+}
+
+a:hover {
+    color: var(--accent-2);
+    text-decoration: underline;
+}
+
+.progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+    z-index: 100;
+    box-shadow: 0 0 18px rgba(139, 156, 255, 0.55);
+}
+
+.shell {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 292px minmax(0, 1fr);
+    max-width: 1560px;
+    min-height: 100vh;
+    margin: 0 auto;
+}
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    padding: 1.35rem 1.1rem 1.4rem;
+    border-right: 1px solid var(--line-soft);
+    background: linear-gradient(180deg, rgba(13, 16, 23, 0.92), rgba(8, 10, 15, 0.82));
+    backdrop-filter: blur(18px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+}
+
+.sidebar::-webkit-scrollbar {
+    width: 8px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 999px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.35rem 0.35rem 1rem;
+    border-bottom: 1px solid var(--line-soft);
+    margin-bottom: 0.9rem;
+}
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    color: #0a0c12;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2) 55%, var(--accent-3));
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    box-shadow: 0 0 30px rgba(139, 156, 255, 0.22);
+}
+
+.brand-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+.brand-sub {
+    margin-top: 0.2rem;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.sidebar-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0.2rem 0 1rem 0.35rem;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.025);
+    font-family: var(--mono);
+    font-size: 0.68rem;
+}
+
+.sidebar-meta::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-2);
+    box-shadow: 0 0 10px var(--accent-2);
+}
+
+.toc-wrap {
+    margin-top: 0.2rem;
+}
+
+.toc {
+    font-size: 0.82rem;
+}
+
+.toc > ul {
+    padding-left: 0;
+}
+
+.toc ul {
+    list-style: none;
+    margin: 0;
+    padding-left: 0.85rem;
+}
+
+.toc li {
+    margin: 0.18rem 0;
+}
+
+.toc > ul > li {
+    margin: 0.45rem 0;
+}
+
+.toc a {
+    display: block;
+    padding: 0.28rem 0.5rem;
+    border-radius: 8px;
+    color: var(--muted);
+    line-height: 1.35;
+    text-decoration: none;
+    transition: color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.toc a:hover {
+    color: var(--text);
+    background: rgba(139, 156, 255, 0.08);
+    text-decoration: none;
+    transform: translateX(2px);
+}
+
+.toc a.active {
+    color: #fff;
+    background: linear-gradient(90deg, rgba(139, 156, 255, 0.18), rgba(110, 231, 183, 0.07));
+    box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.sidebar-footer {
+    margin-top: 1.4rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line-soft);
+    color: var(--faint);
+    font-size: 0.72rem;
+    line-height: 1.6;
+}
+
+.sidebar-footer a {
+    color: var(--muted);
+}
+
+.content {
+    min-width: 0;
+    padding: 0 clamp(1.2rem, 4vw, 4rem) 5rem;
+}
+
+.content-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding-top: clamp(2rem, 5vw, 4.5rem);
+}
+
+.content-inner > h1:first-of-type {
+    margin-top: 0;
+    font-size: clamp(2.6rem, 6vw, 4.6rem);
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+    background: linear-gradient(120deg, #ffffff 10%, #b8c4ff 45%, #8ff0c8 78%, #f3b5ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-wrap: balance;
+}
+
+h1, h2, h3, h4 {
+    color: var(--text);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.18;
+    scroll-margin-top: 1.2rem;
+}
+
+h1 {
+    margin: 4rem 0 1.25rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: clamp(2rem, 4vw, 2.8rem);
+}
+
+h2 {
+    margin: 3rem 0 1rem;
+    font-size: clamp(1.45rem, 2.7vw, 1.85rem);
+}
+
+h3 {
+    margin: 2.1rem 0 0.8rem;
+    color: #c9d4ff;
+    font-size: 1.18rem;
+}
+
+h4 {
+    margin: 1.6rem 0 0.6rem;
+    color: var(--accent-2);
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+}
+
+p {
+    margin: 0.85rem 0;
+    color: var(--text-soft);
+}
+
+strong {
+    color: #fff;
+    font-weight: 600;
+}
+
+em {
+    color: #e3e8ff;
+}
+
+ul, ol {
+    margin: 0.9rem 0;
+    padding-left: 1.45rem;
+    color: var(--text-soft);
+}
+
+li {
+    margin: 0.35rem 0;
+    padding-left: 0.15rem;
+}
+
+li::marker {
+    color: var(--accent);
+}
+
+hr {
+    height: 1px;
+    margin: 3rem 0;
+    border: 0;
+    background: linear-gradient(90deg, transparent, var(--line), transparent);
+}
+
+blockquote {
+    position: relative;
+    margin: 1.4rem 0;
+    padding: 1rem 1.15rem 1rem 1.35rem;
+    border: 1px solid rgba(139, 156, 255, 0.2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: linear-gradient(135deg, rgba(139, 156, 255, 0.11), rgba(110, 231, 183, 0.045));
+    color: var(--text-soft);
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.14);
+}
+
+blockquote::before {
+    content: "?";
+    position: absolute;
+    top: -0.8rem;
+    left: 0.85rem;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid rgba(139, 156, 255, 0.35);
+    border-radius: 50%;
+    color: var(--accent);
+    background: var(--bg-soft);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+blockquote p {
+    margin: 0.35rem 0;
+    color: inherit;
+}
+
+blockquote strong {
+    color: #eef1ff;
+}
+
+code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    color: #b9c5ff;
+    background: rgba(139, 156, 255, 0.1);
+    border: 1px solid rgba(139, 156, 255, 0.12);
+    border-radius: 6px;
+    padding: 0.12em 0.35em;
+    white-space: break-spaces;
+}
+
+pre {
+    position: relative;
+    margin: 1.35rem 0;
+    padding: 1.1rem 1.2rem;
+    overflow-x: auto;
+    border: 1px solid var(--code-border);
+    border-radius: var(--radius);
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 3rem),
+        var(--code-bg);
+    box-shadow: var(--shadow);
+    tab-size: 4;
+}
+
+pre code {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #d8e0ff;
+    font-size: 0.86rem;
+    line-height: 1.7;
+    white-space: pre;
+}
+
+pre .copy-button {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.55rem;
+    padding: 0.32rem 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    color: var(--muted);
+    background: rgba(17, 21, 31, 0.9);
+    font-family: var(--mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 140ms ease, color 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+pre:hover .copy-button,
+pre .copy-button:focus {
+    opacity: 1;
+}
+
+pre .copy-button:hover {
+    color: var(--text);
+    border-color: var(--accent);
+    background: var(--panel-3);
+}
+
+table {
+    width: 100%;
+    margin: 1.35rem 0;
+    border-collapse: collapse;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 0.92rem;
+}
+
+thead {
+    background: linear-gradient(180deg, var(--panel-3), var(--panel-2));
+}
+
+th {
+    color: #fff;
+    font-weight: 600;
+    text-align: left;
+}
+
+th, td {
+    padding: 0.65rem 0.8rem;
+    border-bottom: 1px solid var(--line-soft);
+    border-right: 1px solid var(--line-soft);
+}
+
+th:last-child, td:last-child {
+    border-right: 0;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.018);
+}
+
+tbody tr:hover {
+    background: rgba(139, 156, 255, 0.055);
+}
+
+.page-footer {
+    margin-top: 4.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-soft);
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.to-top {
+    position: fixed;
+    right: 1.3rem;
+    bottom: 1.3rem;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--muted);
+    background: rgba(17, 21, 31, 0.86);
+    backdrop-filter: blur(12px);
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity 180ms ease, transform 180ms ease, color 180ms ease, border-color 180ms ease;
+    z-index: 80;
+}
+
+.to-top.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.to-top:hover {
+    color: var(--text);
+    border-color: var(--accent);
+}
+
+@media (max-width: 1000px) {
+    .shell {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        position: relative;
+        height: auto;
+        max-height: 42vh;
+        border-right: 0;
+        border-bottom: 1px solid var(--line-soft);
+    }
+
+    .content {
+        padding-left: 1.2rem;
+        padding-right: 1.2rem;
+    }
+
+    .content-inner {
+        padding-top: 2rem;
+    }
+}
+
+@media (max-width: 640px) {
+    body {
+        font-size: 15px;
+    }
+
+    .content-inner > h1:first-of-type {
+        font-size: 2.45rem;
+    }
+
+    h1 {
+        font-size: 1.8rem;
+    }
+
+    h2 {
+        font-size: 1.35rem;
+    }
+
+    pre {
+        padding: 0.9rem;
+        border-radius: 11px;
+    }
+
+    th, td {
+        padding: 0.55rem 0.6rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">42</div>
+            <div>
+                <div class="brand-title">CPP02</div>
+                <div class="brand-sub">Fixed-point guide</div>
+            </div>
+        </div>
+        <div class="sidebar-meta">C++98 · ex00–ex02</div>
+        <div class="toc-wrap">
+            <div class="toc">
+<ul>
+<li><a href="#cpp02-the-friendly-walkthrough">CPP02 — The Friendly Walkthrough</a><ul>
+<li><a href="#the-one-idea-that-makes-everything-click">The one idea that makes everything click</a></li>
+<li><a href="#how-the-three-exercises-connect">How the three exercises connect</a></li>
+</ul>
+</li>
+<li><a href="#ex00-my-first-class-in-orthodox-canonical-form">ex00 — My First Class in Orthodox Canonical Form</a><ul>
+<li><a href="#what-this-exercise-is-really-teaching">What this exercise is really teaching</a></li>
+<li><a href="#ex00-the-class-skeleton">ex00 — The class skeleton</a></li>
+<li><a href="#ex00-constructors-assignment-and-destructor">ex00 — Constructors, assignment, and destructor</a></li>
+<li><a href="#ex00-getters-and-setters">ex00 — getters and setters</a></li>
+<li><a href="#ex00-the-test-main">ex00 — The test main</a></li>
+<li><a href="#ex00-makefile">ex00 — Makefile</a></li>
+</ul>
+</li>
+<li><a href="#ex01-towards-a-more-useful-fixed-point-number-class">ex01 — Towards a More Useful Fixed-Point Number Class</a><ul>
+<li><a href="#what-this-exercise-is-really-teaching_1">What this exercise is really teaching</a></li>
+<li><a href="#ex01-the-updated-header">ex01 — The updated header</a></li>
+<li><a href="#ex01-the-int-and-float-constructors">ex01 — The int and float constructors</a></li>
+<li><a href="#ex01-converting-back">ex01 — Converting back</a></li>
+<li><a href="#ex01-printing-a-fixed-value">ex01 — Printing a Fixed value</a></li>
+<li><a href="#ex01-the-full-test-main">ex01 — The full test main</a></li>
+<li><a href="#ex01-makefile">ex01 — Makefile</a></li>
+</ul>
+</li>
+<li><a href="#ex02-now-were-talking">ex02 — Now We’re Talking</a><ul>
+<li><a href="#what-this-exercise-is-really-teaching_2">What this exercise is really teaching</a></li>
+<li><a href="#ex02-the-updated-header">ex02 — The updated header</a></li>
+<li><a href="#ex02-the-private-raw-constructor">ex02 — The private raw constructor</a></li>
+<li><a href="#ex02-comparisons">ex02 — Comparisons</a></li>
+<li><a href="#ex02-addition-and-subtraction">ex02 — Addition and subtraction</a></li>
+<li><a href="#ex02-multiplication">ex02 — Multiplication</a></li>
+<li><a href="#ex02-division">ex02 — Division</a></li>
+<li><a href="#ex02-pre-increment-and-post-increment">ex02 — Pre-increment and post-increment</a></li>
+<li><a href="#ex02-pre-decrement-and-post-decrement">ex02 — Pre-decrement and post-decrement</a></li>
+<li><a href="#ex02-min-and-max">ex02 — min and max</a></li>
+<li><a href="#ex02-the-test-main">ex02 — The test main</a></li>
+<li><a href="#ex02-makefile">ex02 — Makefile</a></li>
+</ul>
+</li>
+<li><a href="#the-mental-model-to-keep">The mental model to keep</a></li>
+</ul>
+</div>
+
+        </div>
+        <div class="sidebar-footer">
+            Rendered from <a href="GUIDE.md">GUIDE.md</a><br>
+            Dark mode · Space Grotesk + JetBrains Mono
+        </div>
+    </aside>
+    <main class="content">
+        <div class="content-inner">
+            <h1 id="cpp02-the-friendly-walkthrough">CPP02 — The Friendly Walkthrough</h1>
+<blockquote>
+<p>I removed <code>ex03/</code> as requested. This guide covers <strong>ex00, ex01, and ex02</strong> only.</p>
+</blockquote>
+<p>This module looks like “make a number class,” but it is really three lessons stacked on top of each other:</p>
+<ol>
+<li><strong>ex00</strong> teaches you how a C++ object is born, copied, assigned, and destroyed.</li>
+<li><strong>ex01</strong> teaches you how to store a real number inside an integer and convert it back.</li>
+<li><strong>ex02</strong> teaches you how to make your class behave like a real numeric type with operators.</li>
+</ol>
+<p>Once you see that stack, the whole project becomes much less mysterious.</p>
+<hr />
+<h2 id="the-one-idea-that-makes-everything-click">The one idea that makes everything click</h2>
+<p>A fixed-point number is just an <strong>integer with a secret scale factor</strong>.</p>
+<p>We store the number multiplied by <code>256</code>, because the subject fixes the number of fractional bits to <code>8</code>:</p>
+<pre><code class="language-text">2^8 = 256
+</code></pre>
+<p>So the raw integer is:</p>
+<pre><code class="language-text">raw = real_value * 256
+</code></pre>
+<p>And the real value is:</p>
+<pre><code class="language-text">real_value = raw / 256
+</code></pre>
+<p>A few examples:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Real value</th>
+<th style="text-align: right;">Raw bits stored in <code>_rawBits</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>0</code></td>
+<td style="text-align: right;"><code>0</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>256</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>1.5</code></td>
+<td style="text-align: right;"><code>384</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0.5</code></td>
+<td style="text-align: right;"><code>128</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0.00390625</code></td>
+<td style="text-align: right;"><code>1</code></td>
+</tr>
+</tbody>
+</table>
+<p>That last row is important: <code>1 / 256 = 0.00390625</code>. That is the smallest positive value this class can represent. It is the “epsilon” the subject talks about in ex02.</p>
+<p>Why do this at all?</p>
+<ul>
+<li>Integers are fast and exact, but they cannot store fractions.</li>
+<li>Floating-point numbers can store fractions, but they are approximate and can be slower.</li>
+<li>Fixed-point gives you a middle ground: fractional precision, but stored as an integer.</li>
+</ul>
+<p>The whole project is basically: <strong>store raw bits, then teach C++ how to treat those raw bits like a number.</strong></p>
+<hr />
+<h2 id="how-the-three-exercises-connect">How the three exercises connect</h2>
+<p>Here is the mental map:</p>
+<pre><code class="language-text">ex00:  raw storage + object lifecycle
+          |
+          v
+ex01:  convert raw bits to/from int and float, and print them
+          |
+          v
+ex02:  compare, add, subtract, multiply, divide, increment, decrement
+</code></pre>
+<p>Another way to say it:</p>
+<ul>
+<li><strong>ex00</strong> gives the object a body.</li>
+<li><strong>ex01</strong> gives it a voice.</li>
+<li><strong>ex02</strong> gives it behavior.</li>
+</ul>
+<p>Do not think of them as three unrelated assignments. ex01 literally adds to ex00, and ex02 literally adds to ex01.</p>
+<hr />
+<h1 id="ex00-my-first-class-in-orthodox-canonical-form">ex00 — My First Class in Orthodox Canonical Form</h1>
+<h2 id="what-this-exercise-is-really-teaching">What this exercise is really teaching</h2>
+<p>This exercise is not really about fixed-point numbers yet. It is about <strong>the lifecycle of a C++ object</strong>.</p>
+<p>The subject forces you to write the four “Orthodox Canonical Form” functions:</p>
+<ol>
+<li>Default constructor</li>
+<li>Copy constructor</li>
+<li>Copy assignment operator</li>
+<li>Destructor</li>
+</ol>
+<p>Even though this class does not allocate memory, the point is to build the habit now. Later, when classes do allocate memory, the same four functions will decide whether your program works or leaks.</p>
+<p>The class also stores:</p>
+<ul>
+<li><code>_rawBits</code>: the integer that holds the scaled value.</li>
+<li><code>_fractionalBits</code>: a shared constant saying the scale is 8 bits.</li>
+</ul>
+<p>At this stage the value is always <code>0</code>, but the storage and lifecycle are already correct.</p>
+<hr />
+<h2 id="ex00-the-class-skeleton">ex00 — The class skeleton</h2>
+<pre><code class="language-cpp">#ifndef FIXED_HPP
+# define FIXED_HPP
+
+class Fixed
+{
+public:
+    Fixed(void);
+    Fixed(Fixed const &amp;src);
+    ~Fixed(void);
+
+    Fixed   &amp;operator=(Fixed const &amp;rhs);
+
+    int     getRawBits(void) const;
+    void    setRawBits(int const raw);
+
+private:
+    int                 _rawBits;
+    static const int    _fractionalBits = 8;
+};
+
+#endif
+</code></pre>
+<h3 id="what-each-part-means">What each part means</h3>
+<ul>
+<li><code>#ifndef FIXED_HPP</code> / <code>#define FIXED_HPP</code> / <code>#endif</code> is the <strong>include guard</strong>. If the header is included twice in one translation unit, the second inclusion is skipped. Without this, you can get duplicate definitions and a grade of 0.</li>
+<li><code>Fixed(void);</code> is the <strong>default constructor</strong>. It runs when you write <code>Fixed a;</code>.</li>
+<li><code>Fixed(Fixed const &amp;src);</code> is the <strong>copy constructor</strong>. It runs when you create a new object from an existing one, like <code>Fixed b(a);</code> or <code>Fixed b = a;</code>.</li>
+<li><code>~Fixed(void);</code> is the <strong>destructor</strong>. It runs automatically when the object dies.</li>
+<li><code>Fixed &amp;operator=(Fixed const &amp;rhs);</code> is the <strong>copy assignment operator</strong>. It runs when both objects already exist, like <code>c = b;</code>.</li>
+<li><code>int getRawBits(void) const;</code> returns the stored raw integer. The trailing <code>const</code> means “this function does not modify the object,” so it can be called on <code>Fixed const</code> objects.</li>
+<li><code>void setRawBits(int const raw);</code> changes the stored raw integer. It is not <code>const</code> because it modifies the object.</li>
+<li><code>_rawBits</code> is <code>private</code>, so outside code must use the public functions.</li>
+<li><code>_fractionalBits</code> is <code>static const int</code>. “Static” means there is one shared value for the whole class, not one copy per object. “Const” means it cannot change. The subject requires it to be <code>8</code>.</li>
+</ul>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why is <code>_fractionalBits</code> static?”</p>
+<p>Because the number of fractional bits is a property of the <em>type</em>, not of each individual number. Every <code>Fixed</code> object uses the same scale of 256. Making it <code>static</code> avoids storing the same <code>8</code> inside every object.</p>
+<p><strong>If the evaluator asks:</strong> “Why is <code>_rawBits</code> private?”</p>
+<p>Encapsulation. The class decides how the value is stored. Outside code should go through the public interface instead of poking the internal representation directly.</p>
+</blockquote>
+<hr />
+<h2 id="ex00-constructors-assignment-and-destructor">ex00 — Constructors, assignment, and destructor</h2>
+<pre><code class="language-cpp">#include &quot;Fixed.hpp&quot;
+
+#include &lt;iostream&gt;
+
+const int Fixed::_fractionalBits;
+
+Fixed::Fixed(void) : _rawBits(0)
+{
+    std::cout &lt;&lt; &quot;Default constructor called&quot; &lt;&lt; std::endl;
+}
+
+Fixed::Fixed(Fixed const &amp;src) : _rawBits(src._rawBits)
+{
+    std::cout &lt;&lt; &quot;Copy constructor called&quot; &lt;&lt; std::endl;
+}
+
+Fixed::~Fixed(void)
+{
+    std::cout &lt;&lt; &quot;Destructor called&quot; &lt;&lt; std::endl;
+}
+
+Fixed   &amp;Fixed::operator=(Fixed const &amp;rhs)
+{
+    std::cout &lt;&lt; &quot;Copy assignment operator called&quot; &lt;&lt; std::endl;
+    if (this != &amp;rhs)
+        _rawBits = rhs._rawBits;
+    return (*this);
+}
+</code></pre>
+<h3 id="what-is-happening-here">What is happening here</h3>
+<p><code>const int Fixed::_fractionalBits;</code> is the out-of-class definition of the static member. The <code>= 8</code> lives in the header; this line gives the variable its storage. In C++98, a static const integral member usually needs this definition if it is used in a way that requires an address or storage.</p>
+<p>The default constructor:</p>
+<pre><code class="language-cpp">Fixed::Fixed(void) : _rawBits(0)
+</code></pre>
+<p>uses an <strong>initializer list</strong>. <code>_rawBits</code> is initialized to <code>0</code> before the constructor body runs. This is the clean C++ way to initialize members.</p>
+<p>The copy constructor:</p>
+<pre><code class="language-cpp">Fixed::Fixed(Fixed const &amp;src) : _rawBits(src._rawBits)
+</code></pre>
+<p>takes the source by <strong>const reference</strong>. Why a reference? So we do not make an unnecessary copy just to make a copy. Why <code>const</code>? So we can copy from <code>const</code> objects too.</p>
+<p>The destructor prints a message. It does not need to free anything because there is no <code>new</code> in this class. It exists because the subject requires the Orthodox Canonical Form, and because it lets you see the object lifecycle in the output.</p>
+<p>The assignment operator:</p>
+<pre><code class="language-cpp">if (this != &amp;rhs)
+    _rawBits = rhs._rawBits;
+return (*this);
+</code></pre>
+<ul>
+<li><code>this</code> is a pointer to the current object.</li>
+<li><code>&amp;rhs</code> is the address of the right-hand object.</li>
+<li>The <code>if</code> protects against self-assignment, like <code>a = a</code>.</li>
+<li>It returns <code>*this</code> by reference so assignments can chain: <code>a = b = c;</code>.</li>
+</ul>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “What is the difference between the copy constructor and the copy assignment operator?”</p>
+<p>The copy constructor creates a <strong>new object</strong> from an existing one. The copy assignment operator modifies an <strong>already existing object</strong>. <code>Fixed b(a);</code> uses the copy constructor. <code>c = b;</code> uses copy assignment.</p>
+<p><strong>If the evaluator asks:</strong> “What happens with <code>Fixed c = b;</code>?”</p>
+<p>That is still the copy constructor, not assignment. The <code>=</code> in a declaration is initialization, not the assignment operator. This is a classic C++ trap.</p>
+<p><strong>If the evaluator asks:</strong> “Why return <code>Fixed &amp;</code> from <code>operator=</code>?”</p>
+<p>So the result is the object itself, not a copy, and so chained assignments work. Returning <code>void</code> would prevent <code>a = b = c;</code>. Returning <code>Fixed</code> by value would make an unnecessary copy.</p>
+<p><strong>If the evaluator asks:</strong> “What if you remove the <code>this != &amp;rhs</code> check?”</p>
+<p>For this simple <code>int</code> member, self-assignment still works because <code>_rawBits = _rawBits</code> is harmless. But the check is good practice and becomes important when a class manages dynamic memory.</p>
+</blockquote>
+<hr />
+<h2 id="ex00-getters-and-setters">ex00 — getters and setters</h2>
+<pre><code class="language-cpp">int Fixed::getRawBits(void) const
+{
+    std::cout &lt;&lt; &quot;getRawBits member function called&quot; &lt;&lt; std::endl;
+    return (_rawBits);
+}
+
+void    Fixed::setRawBits(int const raw)
+{
+    _rawBits = raw;
+}
+</code></pre>
+<p><code>getRawBits</code> is <code>const</code> because reading the value does not change the object. The subject’s example expects the message <code>getRawBits member function called</code>, so we print it.</p>
+<p><code>setRawBits</code> simply stores a new raw integer. The subject does not require a message here, so we keep it quiet. If you add a print, it is not wrong, but it is extra output that the subject never asked for.</p>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “What is a raw bit?”</p>
+<p>It is the internal integer representation. For example, the real value <code>1.5</code> is stored as <code>384</code>, because <code>1.5 * 256 = 384</code>. <code>getRawBits()</code> returns that <code>384</code>.</p>
+<p><strong>If the evaluator asks:</strong> “Why is <code>getRawBits</code> const but <code>setRawBits</code> not const?”</p>
+<p>A getter only reads, so it can be <code>const</code>. A setter modifies the object, so it cannot be <code>const</code>.</p>
+</blockquote>
+<hr />
+<h2 id="ex00-the-test-main">ex00 — The test main</h2>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+#include &quot;Fixed.hpp&quot;
+
+int main(void)
+{
+    Fixed   a;
+    Fixed   b(a);
+    Fixed   c;
+
+    c = b;
+
+    std::cout &lt;&lt; a.getRawBits() &lt;&lt; std::endl;
+    std::cout &lt;&lt; b.getRawBits() &lt;&lt; std::endl;
+    std::cout &lt;&lt; c.getRawBits() &lt;&lt; std::endl;
+
+    return (0);
+}
+</code></pre>
+<h3 id="trace-it-like-the-computer">Trace it like the computer</h3>
+<ul>
+<li><code>Fixed a;</code> calls the <strong>default constructor</strong>.</li>
+<li><code>Fixed b(a);</code> calls the <strong>copy constructor</strong>.</li>
+<li><code>Fixed c;</code> calls the <strong>default constructor</strong>.</li>
+<li><code>c = b;</code> calls the <strong>copy assignment operator</strong>.</li>
+<li>Each <code>getRawBits()</code> prints its message and returns <code>0</code>.</li>
+<li>At the end, the objects are destroyed in reverse order: <code>c</code>, then <code>b</code>, then <code>a</code>.</li>
+</ul>
+<p>Expected shape of the output:</p>
+<pre><code class="language-text">Default constructor called
+Copy constructor called
+Default constructor called
+Copy assignment operator called
+getRawBits member function called
+0
+getRawBits member function called
+0
+getRawBits member function called
+0
+Destructor called
+Destructor called
+Destructor called
+</code></pre>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why are there three destructor messages?”</p>
+<p>Because three <code>Fixed</code> objects were created: <code>a</code>, <code>b</code>, and <code>c</code>. Every constructed object is destroyed exactly once.</p>
+<p><strong>If the evaluator asks:</strong> “Why is the assignment message after the second default constructor?”</p>
+<p>Because <code>Fixed c;</code> must exist before <code>c = b;</code> can assign to it. Construction happens first, assignment second.</p>
+</blockquote>
+<hr />
+<h2 id="ex00-makefile">ex00 — Makefile</h2>
+<pre><code class="language-make">NAME        = fixed
+CXX         = c++
+CXXFLAGS    = -Wall -Wextra -Werror -std=c++98
+SRCS        = main.cpp Fixed.cpp
+OBJS        = $(SRCS:.cpp=.o)
+
+all: $(NAME)
+
+$(NAME): $(OBJS)
+    $(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
+
+%.o: %.cpp
+    $(CXX) $(CXXFLAGS) -c $&lt; -o $@
+
+$(OBJS): Fixed.hpp
+
+clean:
+    rm -f $(OBJS)
+
+fclean: clean
+    rm -f $(NAME)
+
+re: fclean all
+
+.PHONY: all clean fclean re
+</code></pre>
+<h3 id="why-this-makefile-is-shaped-this-way">Why this Makefile is shaped this way</h3>
+<ul>
+<li><code>NAME</code> is the executable name.</li>
+<li><code>CXX</code> is the C++ compiler command.</li>
+<li><code>CXXFLAGS</code> contains the required flags: <code>-Wall -Wextra -Werror</code> and C++98 mode.</li>
+<li><code>SRCS</code> lists the source files.</li>
+<li><code>OBJS</code> converts <code>main.cpp Fixed.cpp</code> into <code>main.o Fixed.o</code> using substitution.</li>
+<li><code>all</code> is the default target.</li>
+<li><code>$(NAME): $(OBJS)</code> links the final executable.</li>
+<li><code>%.o: %.cpp</code> is a pattern rule that compiles any <code>.cpp</code> into a <code>.o</code>.</li>
+<li><code>$(OBJS): Fixed.hpp</code> makes sure object files rebuild when the header changes.</li>
+<li><code>clean</code> removes object files.</li>
+<li><code>fclean</code> removes object files and the executable.</li>
+<li><code>re</code> does a full rebuild.</li>
+<li><code>.PHONY</code> tells <code>make</code> these are commands, not files.</li>
+</ul>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why <code>-std=c++98</code>?”</p>
+<p>Because the subject requires C++98. Modern C++ features are forbidden in these modules.</p>
+<p><strong>If the evaluator asks:</strong> “Why <code>-Werror</code>?”</p>
+<p>It turns warnings into errors, so the code must compile cleanly. The subject requires <code>-Wall -Wextra -Werror</code>.</p>
+<p><strong>If the evaluator asks:</strong> “What does <code>make re</code> do?”</p>
+<p>It runs <code>fclean</code> first, then <code>all</code>, so it rebuilds everything from scratch.</p>
+</blockquote>
+<hr />
+<h1 id="ex01-towards-a-more-useful-fixed-point-number-class">ex01 — Towards a More Useful Fixed-Point Number Class</h1>
+<h2 id="what-this-exercise-is-really-teaching_1">What this exercise is really teaching</h2>
+<p>ex00 gave you a box that can only hold <code>0</code>. ex01 makes the box useful.</p>
+<p>You add:</p>
+<ul>
+<li>a constructor from <code>int</code></li>
+<li>a constructor from <code>float</code></li>
+<li><code>toFloat()</code></li>
+<li><code>toInt()</code></li>
+<li><code>operator&lt;&lt;</code> so you can print a <code>Fixed</code> with <code>std::cout</code></li>
+</ul>
+<p>The core skill here is <strong>conversion</strong>:</p>
+<pre><code class="language-text">human value  &lt;--&gt;  raw bits
+</code></pre>
+<p>And the second skill is <strong>operator overloading as a free function</strong>. <code>operator&lt;&lt;</code> cannot be a normal member function in the way you want, because the left-hand side is <code>std::cout</code>, not a <code>Fixed</code>.</p>
+<hr />
+<h2 id="ex01-the-updated-header">ex01 — The updated header</h2>
+<pre><code class="language-cpp">#ifndef FIXED_HPP
+# define FIXED_HPP
+
+# include &lt;ostream&gt;
+
+class Fixed
+{
+public:
+    Fixed(void);
+    Fixed(int const value);
+    Fixed(float const value);
+    Fixed(Fixed const &amp;src);
+    ~Fixed(void);
+
+    Fixed   &amp;operator=(Fixed const &amp;rhs);
+
+    int     getRawBits(void) const;
+    void    setRawBits(int const raw);
+    float   toFloat(void) const;
+    int     toInt(void) const;
+
+private:
+    int                 _rawBits;
+    static const int    _fractionalBits = 8;
+};
+
+std::ostream    &amp;operator&lt;&lt;(std::ostream &amp;out, Fixed const &amp;value);
+
+#endif
+</code></pre>
+<h3 id="what-is-new">What is new</h3>
+<ul>
+<li><code>Fixed(int const value);</code> lets you write <code>Fixed a(10);</code>.</li>
+<li><code>Fixed(float const value);</code> lets you write <code>Fixed b(42.42f);</code>.</li>
+<li><code>toFloat()</code> converts raw bits back to a floating-point value.</li>
+<li><code>toInt()</code> converts raw bits to an integer.</li>
+<li><code>operator&lt;&lt;</code> is declared outside the class. It takes the output stream on the left and the <code>Fixed</code> on the right.</li>
+</ul>
+<p>Why include <code>&lt;ostream&gt;</code> in the header? Because the header mentions <code>std::ostream</code>. A header should include everything it needs. If you only include <code>&lt;iostream&gt;</code> in <code>main.cpp</code>, the header still has to be valid on its own.</p>
+<p>Why is <code>operator&lt;&lt;</code> not a member? If it were a member, the left operand would have to be a <code>Fixed</code>. You would end up writing something like <code>a &lt;&lt; std::cout</code>, which is backwards. The natural syntax is <code>std::cout &lt;&lt; a</code>, so the function must be free.</p>
+<p>Why not use <code>friend</code>? The subject forbids <code>friend</code>. We do not need it anyway: <code>operator&lt;&lt;</code> can call the public <code>toFloat()</code>.</p>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why is <code>operator&lt;&lt;</code> a free function?”</p>
+<p>Because the left operand is <code>std::ostream</code>, not <code>Fixed</code>. A member function would make <code>Fixed</code> the left operand. A free function lets us write <code>std::cout &lt;&lt; fixedValue</code>.</p>
+<p><strong>If the evaluator asks:</strong> “Why return <code>std::ostream &amp;</code>?”</p>
+<p>So output can be chained: <code>std::cout &lt;&lt; a &lt;&lt; b &lt;&lt; std::endl;</code>. Each insertion returns the same stream.</p>
+<p><strong>If the evaluator asks:</strong> “Why take <code>Fixed const &amp;</code>?”</p>
+<p>To avoid copying the object and to allow printing <code>const Fixed</code> values.</p>
+</blockquote>
+<hr />
+<h2 id="ex01-the-int-and-float-constructors">ex01 — The int and float constructors</h2>
+<pre><code class="language-cpp">Fixed::Fixed(int const value)
+    : _rawBits(value * (1 &lt;&lt; _fractionalBits))
+{
+    std::cout &lt;&lt; &quot;Int constructor called&quot; &lt;&lt; std::endl;
+}
+
+Fixed::Fixed(float const value)
+    : _rawBits(static_cast&lt;int&gt;(roundf(value * (1 &lt;&lt; _fractionalBits))))
+{
+    std::cout &lt;&lt; &quot;Float constructor called&quot; &lt;&lt; std::endl;
+}
+</code></pre>
+<h3 id="the-int-constructor">The int constructor</h3>
+<pre><code class="language-cpp">_rawBits(value * (1 &lt;&lt; _fractionalBits))
+</code></pre>
+<p><code>1 &lt;&lt; 8</code> is <code>256</code>. So <code>Fixed(10)</code> stores <code>10 * 256 = 2560</code>. The real value is <code>2560 / 256 = 10</code>.</p>
+<p>We use multiplication instead of <code>value &lt;&lt; 8</code> because left-shifting a negative signed integer is undefined behavior in C++. Multiplication is clearer and safer.</p>
+<h3 id="the-float-constructor">The float constructor</h3>
+<pre><code class="language-cpp">static_cast&lt;int&gt;(roundf(value * (1 &lt;&lt; _fractionalBits)))
+</code></pre>
+<p><code>roundf</code> rounds to the nearest integer. This matters.</p>
+<p>For <code>42.42f</code>:</p>
+<pre><code class="language-text">42.42 * 256 = 10859.52
+roundf(10859.52) = 10860
+</code></pre>
+<p>If you truncated instead, you would get <code>10859</code>, and the printed value would be slightly different. The subject expects the rounded result.</p>
+<p><code>static_cast&lt;int&gt;</code> converts the <code>float</code> returned by <code>roundf</code> into the integer raw bits.</p>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why do we multiply by 256?”</p>
+<p>Because the fixed-point scale is <code>2^8 = 256</code>. The raw integer stores the real value multiplied by 256.</p>
+<p><strong>If the evaluator asks:</strong> “Why use <code>roundf</code>?”</p>
+<p>To convert the floating-point value to the nearest fixed-point representation. Truncation would bias values downward. The subject explicitly allows <code>roundf</code> from <code>&lt;cmath&gt;</code>.</p>
+<p><strong>If the evaluator asks:</strong> “Why do we write <code>42.42f</code> instead of <code>42.42</code>?”</p>
+<p>The <code>f</code> makes it a <code>float</code> literal. Without it, the literal is a <code>double</code>, and the compiler may have trouble choosing between the <code>int</code> and <code>float</code> constructors. The subject examples use the <code>f</code> suffix.</p>
+<p><strong>If the evaluator asks:</strong> “What about overflow?”</p>
+<p>The subject does not require overflow handling. The class stores an <code>int</code>, so extremely large values can overflow. For the scope of this module, that is acceptable.</p>
+</blockquote>
+<hr />
+<h2 id="ex01-converting-back">ex01 — Converting back</h2>
+<pre><code class="language-cpp">float   Fixed::toFloat(void) const
+{
+    return (static_cast&lt;float&gt;(_rawBits) / (1 &lt;&lt; _fractionalBits));
+}
+
+int Fixed::toInt(void) const
+{
+    return (_rawBits / (1 &lt;&lt; _fractionalBits));
+}
+</code></pre>
+<p><code>toFloat()</code> divides the raw integer by <code>256</code>. For example, raw <code>10860</code> becomes:</p>
+<pre><code class="language-text">10860 / 256 = 42.421875
+</code></pre>
+<p><code>toInt()</code> also divides by <code>256</code>, but because both operands are integers, the result is an integer. For raw <code>10860</code>:</p>
+<pre><code class="language-text">10860 / 256 = 42
+</code></pre>
+<p>The fractional part is discarded.</p>
+<p>For negative values, integer division truncates toward zero. So <code>-42.42</code> becomes <code>-42</code>. That matches the behavior of a normal C++ cast from a negative floating-point value to an integer. The subject does not test negative conversion specifically, but this is a reasonable choice.</p>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why does <code>42.42f</code> print as <code>42.4219</code>?”</p>
+<p>Because the stored fixed-point value is not exactly <code>42.42</code>. It is the nearest multiple of <code>1/256</code>, which is <code>42.421875</code>. The default <code>std::ostream</code> formatting rounds that to six significant digits: <code>42.4219</code>.</p>
+<p><strong>If the evaluator asks:</strong> “Why does <code>toInt()</code> return <code>42</code> and not <code>42.4219</code>?”</p>
+<p>Because <code>toInt()</code> intentionally returns an integer. The fractional part is discarded.</p>
+<p><strong>If the evaluator asks:</strong> “Why is <code>toFloat()</code> const?”</p>
+<p>It does not modify the object. It only reads <code>_rawBits</code>.</p>
+</blockquote>
+<hr />
+<h2 id="ex01-printing-a-fixed-value">ex01 — Printing a Fixed value</h2>
+<pre><code class="language-cpp">std::ostream    &amp;operator&lt;&lt;(std::ostream &amp;out, Fixed const &amp;value)
+{
+    out &lt;&lt; value.toFloat();
+    return (out);
+}
+</code></pre>
+<p>This is beautifully small, but it teaches an important lesson: <strong>a free operator can use the public interface of a class.</strong></p>
+<p>We could have made <code>operator&lt;&lt;</code> a friend and read <code>_rawBits</code> directly, but <code>friend</code> is forbidden, and we do not need it. <code>toFloat()</code> is public and does exactly what we need.</p>
+<p>The function returns <code>out</code>, so chaining works.</p>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why not access <code>_rawBits</code> directly inside <code>operator&lt;&lt;</code>?”</p>
+<p>Because <code>_rawBits</code> is private. A free function cannot access it unless it is a friend, and <code>friend</code> is forbidden. Using <code>toFloat()</code> is the clean solution.</p>
+<p><strong>If the evaluator asks:</strong> “What does <code>std::cout &lt;&lt; a &lt;&lt; std::endl;</code> actually call?”</p>
+<p>It calls <code>operator&lt;&lt;(std::cout, a)</code>, which returns <code>std::cout</code>, and then <code>std::cout &lt;&lt; std::endl</code> runs.</p>
+</blockquote>
+<hr />
+<h2 id="ex01-the-full-test-main">ex01 — The full test main</h2>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+#include &quot;Fixed.hpp&quot;
+
+int main(void)
+{
+    Fixed       a;
+    Fixed const b(10);
+    Fixed const c(42.42f);
+    Fixed const d(b);
+
+    a = Fixed(1234.4321f);
+
+    std::cout &lt;&lt; &quot;a is &quot; &lt;&lt; a &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;b is &quot; &lt;&lt; b &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;c is &quot; &lt;&lt; c &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;d is &quot; &lt;&lt; d &lt;&lt; std::endl;
+
+    std::cout &lt;&lt; &quot;a is &quot; &lt;&lt; a.toInt() &lt;&lt; &quot; as integer&quot; &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;b is &quot; &lt;&lt; b.toInt() &lt;&lt; &quot; as integer&quot; &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;c is &quot; &lt;&lt; c.toInt() &lt;&lt; &quot; as integer&quot; &lt;&lt; std::endl;
+    std::cout &lt;&lt; &quot;d is &quot; &lt;&lt; d.toInt() &lt;&lt; &quot; as integer&quot; &lt;&lt; std::endl;
+
+    return (0);
+}
+</code></pre>
+<h3 id="trace-the-constructor-messages">Trace the constructor messages</h3>
+<ul>
+<li><code>Fixed a;</code> → default constructor.</li>
+<li><code>Fixed const b(10);</code> → int constructor.</li>
+<li><code>Fixed const c(42.42f);</code> → float constructor.</li>
+<li><code>Fixed const d(b);</code> → copy constructor.</li>
+<li><code>a = Fixed(1234.4321f);</code> → float constructor creates a temporary, assignment copies it into <code>a</code>, then the temporary is destroyed.</li>
+</ul>
+<p>That is why the output has a <code>Destructor called</code> before the <code>a is ...</code> lines: the temporary from the assignment dies at the end of that full expression.</p>
+<p>The output values should look like:</p>
+<pre><code class="language-text">a is 1234.43
+b is 10
+c is 42.4219
+d is 10
+a is 1234 as integer
+b is 10 as integer
+c is 42 as integer
+d is 10 as integer
+</code></pre>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why does <code>b</code> print as <code>10</code> and not <code>10.0</code>?”</p>
+<p>Because <code>std::ostream</code>’s default formatting removes unnecessary trailing zeros. The stored value is exactly <code>10</code>, so it prints as <code>10</code>.</p>
+<p><strong>If the evaluator asks:</strong> “Why does <code>a</code> print as <code>1234.43</code> when the raw value is not exactly <code>1234.4321</code>?”</p>
+<p>The float literal is converted to the nearest fixed-point value, and the default output precision rounds the result for display. The internal value is still an integer multiple of <code>1/256</code>.</p>
+<p><strong>If the evaluator asks:</strong> “Why is there a destructor message before the output lines?”</p>
+<p>The temporary <code>Fixed(1234.4321f)</code> is destroyed at the end of the assignment statement, before the next <code>std::cout</code> lines run.</p>
+</blockquote>
+<hr />
+<h2 id="ex01-makefile">ex01 — Makefile</h2>
+<p>The Makefile is the same as ex00 except the source list is still <code>main.cpp Fixed.cpp</code>. The executable name can stay <code>fixed</code>.</p>
+<pre><code class="language-make">NAME        = fixed
+CXX         = c++
+CXXFLAGS    = -Wall -Wextra -Werror -std=c++98
+SRCS        = main.cpp Fixed.cpp
+OBJS        = $(SRCS:.cpp=.o)
+
+all: $(NAME)
+
+$(NAME): $(OBJS)
+    $(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
+
+%.o: %.cpp
+    $(CXX) $(CXXFLAGS) -c $&lt; -o $@
+
+$(OBJS): Fixed.hpp
+
+clean:
+    rm -f $(OBJS)
+
+fclean: clean
+    rm -f $(NAME)
+
+re: fclean all
+
+.PHONY: all clean fclean re
+</code></pre>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why does the Makefile not list header files in <code>SRCS</code>?”</p>
+<p>Because headers are not compiled directly. They are included by source files. The dependency line <code>$(OBJS): Fixed.hpp</code> makes sure the objects rebuild when the header changes.</p>
+</blockquote>
+<hr />
+<h1 id="ex02-now-were-talking">ex02 — Now We’re Talking</h1>
+<h2 id="what-this-exercise-is-really-teaching_2">What this exercise is really teaching</h2>
+<p>Now the class becomes a real numeric type. You add:</p>
+<ul>
+<li>6 comparison operators</li>
+<li>4 arithmetic operators</li>
+<li>4 increment/decrement operators</li>
+<li>4 <code>min</code>/<code>max</code> overloads</li>
+</ul>
+<p>The big lesson is <strong>operator overloading</strong>: you are teaching C++ what <code>+</code>, <code>&lt;</code>, <code>++</code>, and friends mean for your type.</p>
+<p>The second lesson is <strong>fixed-point arithmetic</strong>. You cannot just add raw bits for multiplication and division; the scale factor matters.</p>
+<hr />
+<h2 id="ex02-the-updated-header">ex02 — The updated header</h2>
+<pre><code class="language-cpp">#ifndef FIXED_HPP
+# define FIXED_HPP
+
+# include &lt;ostream&gt;
+
+class Fixed
+{
+public:
+    Fixed(void);
+    Fixed(int const value);
+    Fixed(float const value);
+    Fixed(Fixed const &amp;src);
+    ~Fixed(void);
+
+    Fixed   &amp;operator=(Fixed const &amp;rhs);
+
+    bool    operator&gt;(Fixed const &amp;rhs) const;
+    bool    operator&lt;(Fixed const &amp;rhs) const;
+    bool    operator&gt;=(Fixed const &amp;rhs) const;
+    bool    operator&lt;=(Fixed const &amp;rhs) const;
+    bool    operator==(Fixed const &amp;rhs) const;
+    bool    operator!=(Fixed const &amp;rhs) const;
+
+    Fixed   operator+(Fixed const &amp;rhs) const;
+    Fixed   operator-(Fixed const &amp;rhs) const;
+    Fixed   operator*(Fixed const &amp;rhs) const;
+    Fixed   operator/(Fixed const &amp;rhs) const;
+
+    Fixed   &amp;operator++(void);
+    Fixed   operator++(int);
+    Fixed   &amp;operator--(void);
+    Fixed   operator--(int);
+
+    static Fixed        &amp;min(Fixed &amp;a, Fixed &amp;b);
+    static Fixed const  &amp;min(Fixed const &amp;a, Fixed const &amp;b);
+    static Fixed        &amp;max(Fixed &amp;a, Fixed &amp;b);
+    static Fixed const  &amp;max(Fixed const &amp;a, Fixed const &amp;b);
+
+    int     getRawBits(void) const;
+    void    setRawBits(int const raw);
+    float   toFloat(void) const;
+    int     toInt(void) const;
+
+private:
+    enum RawTag
+    {
+        Raw
+    };
+
+    int                 _rawBits;
+    static const int    _fractionalBits = 8;
+
+    Fixed(int rawBits, RawTag tag);
+};
+
+std::ostream    &amp;operator&lt;&lt;(std::ostream &amp;out, Fixed const &amp;value);
+
+#endif
+</code></pre>
+<h3 id="why-the-return-types-are-what-they-are">Why the return types are what they are</h3>
+<ul>
+<li>Comparison operators return <code>bool</code>. They are <code>const</code> because comparing two numbers does not modify either one.</li>
+<li>Arithmetic operators return <code>Fixed</code> <strong>by value</strong>, because the result is a new number. You cannot return a reference to a local variable.</li>
+<li>Prefix <code>++</code> and <code>--</code> return <code>Fixed &amp;</code> because they modify the current object and return it.</li>
+<li>Postfix <code>++</code> and <code>--</code> return <code>Fixed</code> by value because they return the old value, which is a temporary copy.</li>
+<li><code>min</code> and <code>max</code> return references because they return one of the existing objects, not a new number.</li>
+<li><code>min</code> and <code>max</code> are <code>static</code> because they do not need a particular object to be called on. You call them as <code>Fixed::min(a, b)</code>.</li>
+</ul>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why are there two <code>min</code> overloads?”</p>
+<p>One takes non-const references and returns a non-const reference, so you can modify the selected object. The other takes const references and returns a const reference, so it works with <code>const Fixed</code> objects. Without the const overload, <code>Fixed::min(constA, constB)</code> would not compile.</p>
+<p><strong>If the evaluator asks:</strong> “Why is <code>operator&lt;</code> const?”</p>
+<p>Because it does not modify the left-hand object. It only reads <code>_rawBits</code>. A const member function can be called on both const and non-const objects.</p>
+<p><strong>If the evaluator asks:</strong> “Why does <code>operator+</code> return by value?”</p>
+<p>Because <code>a + b</code> produces a new number. Returning a reference to a local temporary would be a dangling reference and undefined behavior.</p>
+</blockquote>
+<p>The default constructor, int/float constructors, copy constructor, destructor, assignment operator, <code>getRawBits</code>, <code>setRawBits</code>, <code>toFloat</code>, <code>toInt</code>, and <code>operator&lt;&lt;</code> are unchanged from ex01. The new ex02 implementation is below, in small batches.</p>
+<hr />
+<h2 id="ex02-the-private-raw-constructor">ex02 — The private raw constructor</h2>
+<pre><code class="language-cpp">Fixed::Fixed(int rawBits, RawTag tag) : _rawBits(rawBits)
+{
+    (void)tag;
+}
+</code></pre>
+<p>This is an internal helper. It lets the arithmetic operators create a result directly from raw bits, without going through a float conversion and without printing an extra constructor message.</p>
+<p>The <code>RawTag</code> enum exists only to make this constructor a distinct overload. Without it, <code>Fixed(int, int)</code> would be awkward and easy to confuse with the public constructors. The tag is unused, so we cast it to <code>void</code> to silence the compiler.</p>
+<p>This is <strong>not</strong> an extra exercise or a bonus feature. It is just a private implementation detail. The public interface is still exactly what the subject asks for.</p>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why did you add a private constructor?”</p>
+<p>To construct arithmetic results from raw bits efficiently and exactly. It is private, so it does not change the public API. The alternative would be to default-construct a result and call <code>setRawBits</code>, which also works but is noisier and less direct.</p>
+<p><strong>If the evaluator asks:</strong> “Is adding a private constructor allowed?”</p>
+<p>Yes. The subject requires the Orthodox Canonical Form and certain public members, but it does not forbid private helper functions or constructors. ex01 itself adds public constructors beyond ex00.</p>
+</blockquote>
+<hr />
+<h2 id="ex02-comparisons">ex02 — Comparisons</h2>
+<pre><code class="language-cpp">bool    Fixed::operator&gt;(Fixed const &amp;rhs) const
+{
+    return (_rawBits &gt; rhs._rawBits);
+}
+
+bool    Fixed::operator&lt;(Fixed const &amp;rhs) const
+{
+    return (_rawBits &lt; rhs._rawBits);
+}
+
+bool    Fixed::operator&gt;=(Fixed const &amp;rhs) const
+{
+    return (_rawBits &gt;= rhs._rawBits);
+}
+
+bool    Fixed::operator&lt;=(Fixed const &amp;rhs) const
+{
+    return (_rawBits &lt;= rhs._rawBits);
+}
+
+bool    Fixed::operator==(Fixed const &amp;rhs) const
+{
+    return (_rawBits == rhs._rawBits);
+}
+
+bool    Fixed::operator!=(Fixed const &amp;rhs) const
+{
+    return (_rawBits != rhs._rawBits);
+}
+</code></pre>
+<h3 id="why-compare-raw-bits">Why compare raw bits?</h3>
+<p>Because both numbers use the same scale of 256. Comparing raw integers gives the same ordering as comparing the real values, but it is exact and avoids floating-point conversion.</p>
+<p>For example:</p>
+<pre><code class="language-text">1.5  -&gt; 384
+1.25 -&gt; 320
+</code></pre>
+<p><code>384 &gt; 320</code>, so <code>1.5 &gt; 1.25</code>. Same answer, no float involved.</p>
+<p>You could implement some operators in terms of others, like <code>operator&gt;=</code> as <code>!(a &lt; b)</code>, but direct raw comparisons are simple and clear.</p>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why not compare <code>toFloat()</code> values?”</p>
+<p>Because raw integer comparison is exact and cheaper. Converting to float could introduce rounding issues, even if they are unlikely here. The raw representation is the source of truth.</p>
+<p><strong>If the evaluator asks:</strong> “Can you compare a <code>Fixed</code> with an <code>int</code> directly?”</p>
+<p>With this class, <code>a &gt; 5</code> would try to convert <code>5</code> to <code>Fixed</code> using the int constructor, which is possible because the constructor is not <code>explicit</code>. The subject only requires <code>Fixed</code>-to-<code>Fixed</code> comparisons, so we do not add extra overloads.</p>
+</blockquote>
+<hr />
+<h2 id="ex02-addition-and-subtraction">ex02 — Addition and subtraction</h2>
+<pre><code class="language-cpp">Fixed   Fixed::operator+(Fixed const &amp;rhs) const
+{
+    return (Fixed(_rawBits + rhs._rawBits, Raw));
+}
+
+Fixed   Fixed::operator-(Fixed const &amp;rhs) const
+{
+    return (Fixed(_rawBits - rhs._rawBits, Raw));
+}
+</code></pre>
+<p>This is the easy part. Since both values have the same scale:</p>
+<pre><code class="language-text">raw(a + b) = raw(a) + raw(b)
+raw(a - b) = raw(a) - raw(b)
+</code></pre>
+<p>Example:</p>
+<pre><code class="language-text">1.5  -&gt; 384
+2.25 -&gt; 576
+1.5 + 2.25 = 3.75
+384 + 576 = 960
+960 / 256 = 3.75
+</code></pre>
+<p>The private raw constructor stores <code>960</code> directly, so no extra scaling happens.</p>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why do addition and subtraction not need a division by 256?”</p>
+<p>Because both operands are already scaled by the same factor. Adding two scaled values keeps the same scale. Multiplication and division are different because the scale would otherwise be applied twice.</p>
+</blockquote>
+<hr />
+<h2 id="ex02-multiplication">ex02 — Multiplication</h2>
+<pre><code class="language-cpp">Fixed   Fixed::operator*(Fixed const &amp;rhs) const
+{
+    long const  product = static_cast&lt;long&gt;(_rawBits)
+        * static_cast&lt;long&gt;(rhs._rawBits);
+
+    return (Fixed(static_cast&lt;int&gt;(product / (1 &lt;&lt; _fractionalBits)), Raw));
+}
+</code></pre>
+<p>Here is the math:</p>
+<pre><code class="language-text">a = rawA / 256
+b = rawB / 256
+a * b = (rawA * rawB) / (256 * 256)
+</code></pre>
+<p>We want the result to be stored as a raw value:</p>
+<pre><code class="language-text">rawResult = (a * b) * 256
+          = (rawA * rawB) / 256
+</code></pre>
+<p>So we multiply the raw integers and then divide by <code>256</code> once.</p>
+<p>Example:</p>
+<pre><code class="language-text">1.5  -&gt; 384
+2.0  -&gt; 512
+384 * 512 = 196608
+196608 / 256 = 768
+768 / 256 = 3.0
+</code></pre>
+<p>The <code>long</code> intermediate gives more room than <code>int</code> before the division. On the 42 Linux environment, <code>long</code> is wider than <code>int</code>, which helps avoid overflow for reasonable values.</p>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why divide by 256 after multiplying?”</p>
+<p>Because each operand contributes a factor of 256 to the raw representation. Multiplying two raw values gives a scale of <code>256 * 256</code>. Dividing by 256 brings it back to a single scale of 256.</p>
+<p><strong>If the evaluator asks:</strong> “Why use <code>long</code>?”</p>
+<p>The product of two <code>int</code> raw values can be larger than an <code>int</code>. Using a wider intermediate type reduces the chance of overflow before the division.</p>
+<p><strong>If the evaluator asks:</strong> “Why not use <code>toFloat() * toFloat()</code>?”</p>
+<p>It would work, but it goes through floating-point conversion and back. The raw-integer version is more direct and keeps the fixed-point arithmetic in the fixed-point domain. It also avoids creating extra constructor messages.</p>
+</blockquote>
+<hr />
+<h2 id="ex02-division">ex02 — Division</h2>
+<pre><code class="language-cpp">Fixed   Fixed::operator/(Fixed const &amp;rhs) const
+{
+    long const  scaled = static_cast&lt;long&gt;(_rawBits)
+        * (1 &lt;&lt; _fractionalBits);
+
+    return (Fixed(static_cast&lt;int&gt;(scaled / rhs._rawBits), Raw));
+}
+</code></pre>
+<p>The math:</p>
+<pre><code class="language-text">a / b = (rawA / 256) / (rawB / 256)
+      = rawA / rawB
+</code></pre>
+<p>But we want the result as a raw value, so multiply by 256:</p>
+<pre><code class="language-text">rawResult = (rawA / rawB) * 256
+          = (rawA * 256) / rawB
+</code></pre>
+<p>Example:</p>
+<pre><code class="language-text">3.0 -&gt; 768
+1.5 -&gt; 384
+768 * 256 = 196608
+196608 / 384 = 512
+512 / 256 = 2.0
+</code></pre>
+<p>Division by zero is not handled. The subject explicitly says it is acceptable for the program to crash in that case. Do not add a special case unless you want to; it is not required.</p>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why multiply by 256 before dividing?”</p>
+<p>Because the raw values are scaled. To get a raw result with the correct scale, you multiply the numerator by 256 before dividing by the other raw value.</p>
+<p><strong>If the evaluator asks:</strong> “What happens if you divide by zero?”</p>
+<p>The program crashes. The subject says that is acceptable.</p>
+<p><strong>If the evaluator asks:</strong> “Is the result rounded or truncated?”</p>
+<p>Integer division truncates toward zero. The subject does not specify a rounding rule for division, so truncation is acceptable. The important thing is that the scale is correct.</p>
+</blockquote>
+<hr />
+<h2 id="ex02-pre-increment-and-post-increment">ex02 — Pre-increment and post-increment</h2>
+<pre><code class="language-cpp">Fixed   &amp;Fixed::operator++(void)
+{
+    ++_rawBits;
+    return (*this);
+}
+
+Fixed   Fixed::operator++(int)
+{
+    Fixed   tmp(*this);
+
+    ++(*this);
+    return (tmp);
+}
+</code></pre>
+<p>The smallest representable positive value is <code>1</code> raw bit:</p>
+<pre><code class="language-text">1 / 256 = 0.00390625
+</code></pre>
+<p>So incrementing means adding <code>1</code> to <code>_rawBits</code>.</p>
+<h3 id="prefix-a">Prefix: <code>++a</code></h3>
+<p><code>++a</code> increments the object first, then returns a reference to the updated object. That is why <code>std::cout &lt;&lt; ++a</code> prints the new value.</p>
+<h3 id="postfix-a">Postfix: <code>a++</code></h3>
+<p><code>a++</code> must return the old value, but still increment the object. So it:</p>
+<ol>
+<li>copies the current object into <code>tmp</code>,</li>
+<li>increments the real object,</li>
+<li>returns <code>tmp</code> by value.</li>
+</ol>
+<p>That is why <code>std::cout &lt;&lt; a++</code> prints the old value, and why the object is newer afterward.</p>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why does postfix return by value?”</p>
+<p>Because it returns the old value, which no longer exists in the object after the increment. It has to return a copy. Returning a reference to <code>tmp</code> would be a dangling reference.</p>
+<p><strong>If the evaluator asks:</strong> “Why does prefix return a reference?”</p>
+<p>Because it returns the object itself after modification. No copy is needed.</p>
+<p><strong>If the evaluator asks:</strong> “What is the smallest epsilon?”</p>
+<p><code>1 / 256 = 0.00390625</code>. It is one raw bit.</p>
+<p><strong>If the evaluator asks:</strong> “Why is <code>1 + epsilon &gt; 1</code>?”</p>
+<p>Because the next representable value after <code>1</code> is <code>1 + 1/256</code>. There is no representable value in between.</p>
+</blockquote>
+<hr />
+<h2 id="ex02-pre-decrement-and-post-decrement">ex02 — Pre-decrement and post-decrement</h2>
+<pre><code class="language-cpp">Fixed   &amp;Fixed::operator--(void)
+{
+    --_rawBits;
+    return (*this);
+}
+
+Fixed   Fixed::operator--(int)
+{
+    Fixed   tmp(*this);
+
+    --(*this);
+    return (tmp);
+}
+</code></pre>
+<p>Exactly the same logic as increment, but subtracting one raw bit.</p>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why are the postfix operators implemented with a copy?”</p>
+<p>Because they must return the value before the change. The copy preserves the old state while the original object is updated.</p>
+</blockquote>
+<hr />
+<h2 id="ex02-min-and-max">ex02 — min and max</h2>
+<pre><code class="language-cpp">Fixed   &amp;Fixed::min(Fixed &amp;a, Fixed &amp;b)
+{
+    return ((a &lt; b) ? a : b);
+}
+
+Fixed const &amp;Fixed::min(Fixed const &amp;a, Fixed const &amp;b)
+{
+    return ((a &lt; b) ? a : b);
+}
+
+Fixed   &amp;Fixed::max(Fixed &amp;a, Fixed &amp;b)
+{
+    return ((a &gt; b) ? a : b);
+}
+
+Fixed const &amp;Fixed::max(Fixed const &amp;a, Fixed const &amp;b)
+{
+    return ((a &gt; b) ? a : b);
+}
+</code></pre>
+<p>These return a reference to one of the existing objects, not a new number.</p>
+<p>Why two versions?</p>
+<ul>
+<li>The non-const version accepts non-const objects and returns a non-const reference, so the caller can modify the selected object.</li>
+<li>The const version accepts const objects and returns a const reference, so it works with <code>const Fixed</code> values.</li>
+</ul>
+<p>If both objects are equal, our implementation returns <code>b</code> for <code>min</code> and <code>b</code> for <code>max</code> because the comparison is false and the ternary picks the second operand. That is fine; the subject does not specify a tie-breaker.</p>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why are <code>min</code> and <code>max</code> static?”</p>
+<p>Because they compare two objects passed as parameters. They do not need to be called on a particular object. <code>Fixed::min(a, b)</code> makes that clear.</p>
+<p><strong>If the evaluator asks:</strong> “Why return a reference?”</p>
+<p>Because the function returns one of the existing objects. Returning by value would create a copy, and modifying the returned value would not affect the original.</p>
+<p><strong>If the evaluator asks:</strong> “Can you call <code>Fixed::max(a, b)</code> when <code>b</code> is const?”</p>
+<p>Yes, the const overload is selected. The non-const overload cannot bind a const object to a non-const reference, so overload resolution picks the const version.</p>
+</blockquote>
+<hr />
+<h2 id="ex02-the-test-main">ex02 — The test main</h2>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+#include &quot;Fixed.hpp&quot;
+
+int main(void)
+{
+    Fixed       a;
+    Fixed const b(Fixed(5.05f) * Fixed(2));
+
+    std::cout &lt;&lt; a &lt;&lt; std::endl;
+    std::cout &lt;&lt; ++a &lt;&lt; std::endl;
+    std::cout &lt;&lt; a &lt;&lt; std::endl;
+    std::cout &lt;&lt; a++ &lt;&lt; std::endl;
+    std::cout &lt;&lt; a &lt;&lt; std::endl;
+    std::cout &lt;&lt; b &lt;&lt; std::endl;
+    std::cout &lt;&lt; Fixed::max(a, b) &lt;&lt; std::endl;
+
+    return (0);
+}
+</code></pre>
+<h3 id="trace-the-important-values">Trace the important values</h3>
+<ul>
+<li><code>a</code> starts at <code>0</code>.</li>
+<li><code>++a</code> adds one raw bit, so <code>a</code> becomes <code>1/256 = 0.00390625</code>, and the pre-increment prints the new value.</li>
+<li>The next line prints <code>a</code>, which is still <code>0.00390625</code>.</li>
+<li><code>a++</code> prints the old value <code>0.00390625</code>, then increments <code>a</code> to <code>2/256 = 0.0078125</code>.</li>
+<li>The next line prints the new <code>a</code>, which is <code>0.0078125</code>.</li>
+<li><code>b</code> is <code>Fixed(5.05f) * Fixed(2)</code>, which works out to about <code>10.1016</code>.</li>
+<li><code>Fixed::max(a, b)</code> returns <code>b</code>, so it prints <code>10.1016</code>.</li>
+</ul>
+<p>Expected values:</p>
+<pre><code class="language-text">0
+0.00390625
+0.00390625
+0.00390625
+0.0078125
+10.1016
+10.1016
+</code></pre>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why does the first <code>++a</code> line print <code>0.00390625</code>?”</p>
+<p>Because prefix increment updates <code>a</code> before the value is sent to <code>std::cout</code>.</p>
+<p><strong>If the evaluator asks:</strong> “Why does <code>a++</code> print <code>0.00390625</code> but the next line prints <code>0.0078125</code>?”</p>
+<p>Because postfix increment returns the old value first, then updates the object. The old value is printed, and the next line shows the updated object.</p>
+<p><strong>If the evaluator asks:</strong> “Why is <code>b</code> <code>10.1016</code>?”</p>
+<p><code>5.05f</code> is stored as the nearest fixed-point value, multiplied by <code>2</code>, and printed with the default stream precision. The exact internal value is a multiple of <code>1/256</code>, and the output rounds it for display.</p>
+<p><strong>If the evaluator asks:</strong> “Which <code>max</code> overload is used?”</p>
+<p><code>b</code> is const, so the non-const overload cannot accept it. The const overload is chosen.</p>
+</blockquote>
+<hr />
+<h2 id="ex02-makefile">ex02 — Makefile</h2>
+<p>Again, the Makefile is the same structure:</p>
+<pre><code class="language-make">NAME        = fixed
+CXX         = c++
+CXXFLAGS    = -Wall -Wextra -Werror -std=c++98
+SRCS        = main.cpp Fixed.cpp
+OBJS        = $(SRCS:.cpp=.o)
+
+all: $(NAME)
+
+$(NAME): $(OBJS)
+    $(CXX) $(CXXFLAGS) $(OBJS) -o $(NAME)
+
+%.o: %.cpp
+    $(CXX) $(CXXFLAGS) -c $&lt; -o $@
+
+$(OBJS): Fixed.hpp
+
+clean:
+    rm -f $(OBJS)
+
+fclean: clean
+    rm -f $(NAME)
+
+re: fclean all
+
+.PHONY: all clean fclean re
+</code></pre>
+<blockquote>
+<p><strong>If the evaluator asks:</strong> “Why does <code>make</code> not rebuild everything every time?”</p>
+<p>Because <code>make</code> compares timestamps. If the object files are newer than their sources and headers, they are up to date. That is why the header dependency line matters.</p>
+</blockquote>
+<hr />
+<h1 id="the-mental-model-to-keep">The mental model to keep</h1>
+<p>If you remember only one thing, remember this table:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Real value</th>
+<th style="text-align: right;">Raw bits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>0</code></td>
+<td style="text-align: right;"><code>0</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>256</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>1.5</code></td>
+<td style="text-align: right;"><code>384</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0.5</code></td>
+<td style="text-align: right;"><code>128</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>1/256</code></td>
+<td style="text-align: right;"><code>1</code></td>
+</tr>
+</tbody>
+</table>
+<p>Then remember the four arithmetic rules:</p>
+<pre><code class="language-text">raw(a + b) = raw(a) + raw(b)
+raw(a - b) = raw(a) - raw(b)
+raw(a * b) = raw(a) * raw(b) / 256
+raw(a / b) = raw(a) * 256 / raw(b)
+</code></pre>
+<p>And remember the lifecycle rules:</p>
+<pre><code class="language-text">Fixed a;          -&gt; default constructor
+Fixed b(a);       -&gt; copy constructor
+Fixed b = a;      -&gt; copy constructor
+c = b;            -&gt; copy assignment
+end of scope      -&gt; destructor
+</code></pre>
+<p>If you can explain those three blocks — the scale table, the arithmetic formulas, and the constructor/assignment distinction — you can handle almost any evaluation question about this project.</p>
+<p>The project is not really about memorizing code. It is about being able to say:</p>
+<blockquote>
+<p>“We store the number as an integer scaled by 256. ex00 builds the object lifecycle, ex01 converts between raw bits and human-readable values, and ex02 overloads operators so the class behaves like a numeric type. The tricky parts are the scale factor in multiplication/division and the difference between copy construction and copy assignment.”</p>
+</blockquote>
+<p>That is the whole flow.</p>
+            <footer class="page-footer">
+                <span>CPP02 — The Friendly Walkthrough</span>
+                <span>Built for reading, not skimming.</span>
+            </footer>
+        </div>
+    </main>
+</div>
+<button class="to-top" id="toTop" type="button" aria-label="Back to top">↑</button>
+<script>
+(function () {
+    var progress = document.getElementById("progress");
+    var toTop = document.getElementById("toTop");
+    var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
+    var headings = Array.prototype.slice.call(document.querySelectorAll(".content h1, .content h2"));
+
+    function onScroll() {
+        var scrollTop = window.scrollY || document.documentElement.scrollTop;
+        var scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var ratio = scrollHeight > 0 ? scrollTop / scrollHeight : 0;
+        progress.style.width = (ratio * 100) + "%";
+        if (scrollTop > 500) {
+            toTop.classList.add("visible");
+        } else {
+            toTop.classList.remove("visible");
+        }
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    toTop.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    if ("IntersectionObserver" in window) {
+        var byId = {};
+        tocLinks.forEach(function (link) {
+            var id = link.getAttribute("href").replace("#", "");
+            byId[id] = link;
+        });
+
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+                tocLinks.forEach(function (link) {
+                    link.classList.remove("active");
+                });
+                var active = byId[entry.target.id];
+                if (active) {
+                    active.classList.add("active");
+                }
+            });
+        }, {
+            rootMargin: "-12% 0px -70% 0px",
+            threshold: 0
+        });
+
+        headings.forEach(function (heading) {
+            if (heading.id) {
+                observer.observe(heading);
+            }
+        });
+    }
+
+    document.querySelectorAll("pre").forEach(function (pre) {
+        var button = document.createElement("button");
+        button.className = "copy-button";
+        button.type = "button";
+        button.textContent = "copy";
+        button.addEventListener("click", function () {
+            var code = pre.querySelector("code");
+            var text = code ? code.innerText : pre.innerText;
+            function done() {
+                button.textContent = "copied";
+                window.setTimeout(function () {
+                    button.textContent = "copy";
+                }, 1400);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done, done);
+            } else {
+                var area = document.createElement("textarea");
+                area.value = text;
+                area.style.position = "fixed";
+                area.style.opacity = "0";
+                document.body.appendChild(area);
+                area.select();
+                try {
+                    document.execCommand("copy");
+                } catch (error) {}
+                document.body.removeChild(area);
+                done();
+            }
+        });
+        pre.appendChild(button);
+    });
+})();
+</script>
+</body>
+</html>
